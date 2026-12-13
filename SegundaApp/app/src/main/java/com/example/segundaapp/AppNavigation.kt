@@ -17,6 +17,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 
 sealed class Screen(val route: String) {
     object ArticleList: Screen("articles")
@@ -39,6 +44,12 @@ fun ArticleNavigation(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val isBaseScreen =
         backStackEntry?.destination?.route== Screen.ArticleList.route
+    val tabLabels = listOf("Destaques", "Tecnologia", "Ciencias")
+    val tabSymbols = listOf("⭐","T","C")
+
+    var selectedTab by rememberSaveable {
+        mutableIntStateOf(0)
+    }
 
     Scaffold(
         topBar = {
@@ -56,6 +67,26 @@ fun ArticleNavigation(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (isBaseScreen){
+                NavigationBar {
+                    tabLabels.forEachIndexed { index, label ->
+                        NavigationBarItem(
+                            selected = selectedTab == index,
+                            onClick = {
+                                selectedTab = index
+                            },
+                            icon = {
+                                Text(tabSymbols[index])
+                            },
+                            label={
+                                Text(label)
+                            }
+                        )
+                    }
+                }
+            }
         }
     ) {innerPadding ->
         NavHost(
@@ -91,7 +122,7 @@ fun ArticleNavigation(
                     uiState.articles.getOrNull(it)
                 }
                 if (article != null){
-                    ArticleDetailView(article= article) { }
+                    ArticleDetailView(article = article)
                 }
             }
         }

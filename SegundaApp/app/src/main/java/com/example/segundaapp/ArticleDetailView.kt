@@ -10,19 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ArticleDetailView(
-    article: Article,
-    onBack:()-> Unit
-) {
+fun ArticleDetailView(article: Article) {
     Column(
         modifier= Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        TextButton(onClick = onBack){
-            Text("Voltar")
-        }
-
         Text(article.title)
 
         Text(
