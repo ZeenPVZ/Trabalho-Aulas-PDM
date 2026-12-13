@@ -35,6 +35,9 @@ fun ArticleNavigation(
         composable(Screen.ArticleList.route){
             ArticleListView(
                 articles = articles,
+                isLoading = uiState.isLoading,
+                errorMessage = uiState.errorMessage,
+                onRetry = { viewModel.loadArticles() },
                 onArticleClick ={index ->
                     navController.navigate(
                         Screen.ArticleDetail.createRoute(index)

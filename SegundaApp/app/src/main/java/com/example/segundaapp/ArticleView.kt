@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,17 +18,39 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ArticleListView(
     articles: List<Article> = sampleArticles,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onRetry: () -> Unit = {},
     onArticleClick: (Int) -> Unit = {}
 ) {
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(16.dp)
-    ) {
-        itemsIndexed(articles) { index, article ->
-            ArticleRow(
-                article = article,
-                onClick = { onArticleClick(index) }
-            )
+    when {
+        isLoading -> {
+            Text("A carregar noticias...")
+        }
+        errorMessage != null -> {
+            Column {
+                Text(errorMessage)
+
+                Button(onClick = onRetry) {
+                    Text("Tente Novamente")
+                }
+            }
+        }
+        articles.isEmpty() -> {
+            Text("Nao foram encontradas noticias")
+        }
+        else -> {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(16.dp)
+            ) {
+                itemsIndexed(articles) { index, article ->
+                    ArticleRow(
+                        article = article,
+                        onClick = { onArticleClick(index) }
+                    )
+                }
+            }
         }
     }
 }
