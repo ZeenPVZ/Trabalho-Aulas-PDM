@@ -10,7 +10,7 @@ import androidx.navigation.compose.rememberNavController
 sealed class Screen(val route: String) {
     object ArticleList: Screen("articles")
 
-    object ArticleDetail : Screen("articleDetail/{articleINdex}"){
+    object ArticleDetail : Screen("articleDetail/{articleIndex}"){
         fun createRoute(articleIndex: Int): String{
             return "articleDetail/$articleIndex"
         }
