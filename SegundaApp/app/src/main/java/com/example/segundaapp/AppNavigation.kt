@@ -9,6 +9,14 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.currentBackStackEntryAsState
 
 sealed class Screen(val route: String) {
     object ArticleList: Screen("articles")
@@ -20,53 +28,73 @@ sealed class Screen(val route: String) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticleNavigation(
     viewModel: ArticlesViewModel = viewModel()
 ){
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsState()
-    val articles = uiState.articles.ifEmpty { sampleArticles }
 
-    NavHost(
-        navController=navController,
-        startDestination = Screen.ArticleList.route
-        ){
-        composable(Screen.ArticleList.route){
-            ArticleListView(
-                articles = articles,
-                isLoading = uiState.isLoading,
-                errorMessage = uiState.errorMessage,
-                onRetry = { viewModel.loadArticles() },
-                onArticleClick ={index ->
-                    navController.navigate(
-                        Screen.ArticleDetail.createRoute(index)
-                    )
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val isBaseScreen =
+        backStackEntry?.destination?.route== Screen.ArticleList.route
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(if(isBaseScreen) "Radar Tech" else "Noticia")
+                },
+                navigationIcon = {
+                    if(!isBaseScreen){
+                        TextButton(
+                            onClick = {navController.popBackStack()}
+                        ) {
+                            Text("Voltar")
+                        }
+                    }
                 }
             )
         }
-        composable(
-            route = Screen.ArticleDetail.route,
-            arguments = listOf(
-                navArgument("articleIndex"){
-                    type = NavType.IntType
-                }
-            )
-        ){ backStackEntry ->
-            val articleIndex =
-                backStackEntry.arguments?.getInt("articleIndex")
-
-            val article = articleIndex?.let{
-                articles.getOrNull(it)
-            }
-
-            if(article !=null){
-                ArticleDetailView(
-                    article = article,
-                    onBack={navController.popBackStack()}
+    ) {innerPadding ->
+        NavHost(
+            navController=navController,
+            startDestination = Screen.ArticleList.route,
+            modifier=Modifier.padding(innerPadding)
+        ){
+            composable(Screen.ArticleList.route){
+                ArticleListView(
+                    articles = uiState.articles,
+                    isLoading = uiState.isLoading,
+                    errorMessage = uiState.errorMessage,
+                    onRetry = { viewModel.loadArticles()},
+                    onArticleClick = { index->
+                        navController.navigate(
+                            Screen.ArticleDetail.createRoute(index)
+                        )
+                    }
                 )
             }
-
+            composable(
+                route= Screen.ArticleDetail.route,
+                arguments = listOf(
+                    navArgument("articleIndex"){
+                        type= NavType.IntType
+                    }
+                )
+            ){
+                backStackEntry->
+                val articleIndex =
+                    backStackEntry.arguments?.getInt("articleIndex")
+                val article=articleIndex?.let{
+                    uiState.articles.getOrNull(it)
+                }
+                if (article != null){
+                    ArticleDetailView(article= article) { }
+                }
+            }
         }
+
     }
-}
+    }
