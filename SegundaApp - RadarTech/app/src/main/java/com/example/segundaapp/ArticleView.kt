@@ -15,6 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/**
+ * Ecrã de listagem de artigos, que gere estados de carregamento,
+ * erros com retry e exibição em lista rolável (LazyColumn).
+ */
 @Composable
 fun ArticleListView(
     articles: List<Article> = sampleArticles,
@@ -40,6 +44,7 @@ fun ArticleListView(
             Text("Nao foram encontradas noticias")
         }
         else -> {
+            // Lista otimizada para grande quantidade de itens
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(16.dp)
@@ -55,6 +60,9 @@ fun ArticleListView(
     }
 }
 
+/**
+ * Componente individual de linha para cada artigo apresentado num Card.
+ */
 @Composable
 fun ArticleRow(
     article: Article,
