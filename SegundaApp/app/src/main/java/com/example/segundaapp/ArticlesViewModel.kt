@@ -19,15 +19,15 @@ class ArticlesViewModel : ViewModel(){
     val uiState: StateFlow<ArticlesUiState> = _uiState.asStateFlow()
 
     init {
-        loadArticles()
+        loadArticles("technology")
     }
 
-    fun loadArticles(){
+    fun loadArticles(query: String? = "technology"){
         _uiState.update {
             it.copy(isLoading = true, errorMessage = null)
         }
 
-        repository.loadArticles { result ->
+        repository.loadArticles(query) { result ->
             result.fold(
                 onSuccess = { articles ->
                     _uiState.update {

@@ -7,14 +7,28 @@ import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONObject
 import java.io.IOException
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 class ArticleRepository{
     private val client = OkHttpClient()
 
 
-    fun loadArticles (onResult: (Result<List<Article>>) -> Unit) {
+    fun loadArticles (
+        query: String?,
+        onResult: (Result<List<Article>>) -> Unit) {
+
+        val urlBuilder = "https://hn.algolia.com/api/v1/search_by_date"
+            .toHttpUrl()
+            .newBuilder()
+            .addQueryParameter("tags", "story")
+            .addQueryParameter("hitsPerPage", "20")
+
+        if (!query.isNullOrBlank()){
+            urlBuilder.addQueryParameter("query", query)
+        }
+
         val request = Request.Builder()
-            .url("https://hn.algolia.com/api/v1/search_by_date?query=technology&tags=story&hitsPerPage=20")
+            .url(urlBuilder.build())
             .build()
 
         client.newCall(request).enqueue(object: Callback {

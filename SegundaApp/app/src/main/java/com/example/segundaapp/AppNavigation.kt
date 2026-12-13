@@ -1,6 +1,7 @@
 package com.example.segundaapp
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,6 +52,17 @@ fun ArticleNavigation(
         mutableIntStateOf(0)
     }
 
+    val query = when (selectedTab) {
+        0 -> "technology"
+        1 -> "technology"
+        2 -> "science"
+        else -> "technology"
+    }
+
+    LaunchedEffect(selectedTab) {
+        viewModel.loadArticles(query)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -99,7 +111,7 @@ fun ArticleNavigation(
                     articles = uiState.articles,
                     isLoading = uiState.isLoading,
                     errorMessage = uiState.errorMessage,
-                    onRetry = { viewModel.loadArticles()},
+                    onRetry = { viewModel.loadArticles(query)},
                     onArticleClick = { index->
                         navController.navigate(
                             Screen.ArticleDetail.createRoute(index)
