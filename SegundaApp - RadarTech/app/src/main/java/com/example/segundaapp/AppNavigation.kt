@@ -23,6 +23,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 
 sealed class Screen(val route: String) {
     object ArticleList: Screen("articles")
@@ -43,20 +45,31 @@ fun ArticleNavigation(
     val uiState by viewModel.uiState.collectAsState()
 
     val backStackEntry by navController.currentBackStackEntryAsState()
+    val context = LocalContext.current
+
+    val selectedArticle = backStackEntry
+        ?.arguments
+        ?.getInt("articleIndex")
+        ?.let { uiState.articles.getOrNull(it) }
     val isBaseScreen =
         backStackEntry?.destination?.route== Screen.ArticleList.route
     val tabLabels = listOf("Destaques", "Tecnologia", "Ciencias")
     val tabSymbols = listOf("⭐","T","C")
+    val tabQueries = listOf<String?>(
+        null,
+        "technology",
+        "science"
+    )
 
     var selectedTab by rememberSaveable {
         mutableIntStateOf(0)
     }
 
     val query = when (selectedTab) {
-        0 -> "technology"
+        0 -> null
         1 -> "technology"
         2 -> "science"
-        else -> "technology"
+        else -> null
     }
 
     LaunchedEffect(selectedTab) {
@@ -77,6 +90,26 @@ fun ArticleNavigation(
                             Text("Voltar")
                         }
                     }
+                },
+                actions = {
+                  if (selectedArticle != null){
+                      TextButton(
+                          onClick = {
+                              val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                  type="text/plain"
+                                  putExtra(
+                                      Intent.EXTRA_TEXT,
+                                      "${selectedArticle.title}\n${selectedArticle.url}"
+                                  )
+                              }
+                              context.startActivity(
+                                  Intent.createChooser(shareIntent, "Partilhar noticia")
+                              )
+                          }
+                      ) {
+                          Text("Partilhar")
+                      }
+                  }
                 }
             )
         },
@@ -88,6 +121,7 @@ fun ArticleNavigation(
                             selected = selectedTab == index,
                             onClick = {
                                 selectedTab = index
+                                viewModel.loadArticles(tabQueries[index])
                             },
                             icon = {
                                 Text(tabSymbols[index])

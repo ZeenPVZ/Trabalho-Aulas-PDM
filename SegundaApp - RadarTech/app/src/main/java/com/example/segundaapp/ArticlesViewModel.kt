@@ -14,15 +14,14 @@ data class ArticlesUiState(
 
 class ArticlesViewModel : ViewModel(){
     private val repository = ArticleRepository()
+    private var currentQuery: String? = "technology"
 
     private val _uiState = MutableStateFlow(ArticlesUiState())
     val uiState: StateFlow<ArticlesUiState> = _uiState.asStateFlow()
 
-    init {
-        loadArticles("technology")
-    }
+    fun loadArticles(query: String? = currentQuery){
+        currentQuery=query
 
-    fun loadArticles(query: String? = "technology"){
         _uiState.update {
             it.copy(isLoading = true, errorMessage = null)
         }
