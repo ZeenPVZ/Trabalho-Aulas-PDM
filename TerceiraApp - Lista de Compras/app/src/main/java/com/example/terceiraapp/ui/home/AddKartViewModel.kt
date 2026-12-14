@@ -11,12 +11,18 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
+/**
+ * Estado do ecrã de criação de carrinho (UI State).
+ */
 data class AddKartViewState(
     val name: String = "",
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
+/**
+ * ViewModel responsável por gerir a criação de um novo carrinho de compras.
+ */
 @HiltViewModel
 class AddKartViewModel @Inject constructor(
     private val kartRepository: KartRepository
@@ -29,6 +35,9 @@ class AddKartViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(name = name)
     }
 
+    /**
+     * Valida e guarda o novo carrinho no Firestore através do repositório.
+     */
     fun save(onSuccess: () -> Unit) {
         if (_uiState.value.name.isBlank()) {
             _uiState.value = _uiState.value.copy(error = "preencha o nome")

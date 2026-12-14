@@ -10,10 +10,16 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+/**
+ * Repositório responsável pela gestão dos carrinhos de compras (Karts) no Firestore.
+ */
 class KartRepository @Inject constructor(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth
 ) {
+    /**
+     * Obtém um Flow em tempo real com a lista de carrinhos associados ao utilizador atual.
+     */
     fun fetch(): Flow<ResultWrapper<List<Kart>>> = flow {
         try {
             emit(ResultWrapper.Loading())
@@ -33,6 +39,9 @@ class KartRepository @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Adiciona um novo carrinho de compras associado ao utilizador atual.
+     */
     fun add(name: String): Flow<ResultWrapper<Unit>> = flow {
         try {
             emit(ResultWrapper.Loading())

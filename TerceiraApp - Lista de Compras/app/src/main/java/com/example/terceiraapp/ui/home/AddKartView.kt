@@ -16,6 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 
+/**
+ * Ecrã para adicionar um novo carrinho de compras.
+ */
 @Composable
 fun AddKartView(
     navController: NavController,

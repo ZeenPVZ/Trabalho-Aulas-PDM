@@ -9,12 +9,18 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+/**
+ * Repositório responsável pela gestão dos produtos de cada carrinho no Firestore.
+ */
 class ProductRepository @Inject constructor(
     private val db: FirebaseFirestore
 ) {
     private fun products(kartId: String) =
         db.collection("karts").document(kartId).collection("products")
 
+    /**
+     * Obtém um Flow em tempo real com a lista de produtos de um carrinho específico.
+     */
     fun fetchProducts(kartId: String): Flow<ResultWrapper<List<Product>>> = flow {
         try {
             emit(ResultWrapper.Loading())
@@ -31,6 +37,9 @@ class ProductRepository @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Adiciona um novo produto a um carrinho.
+     */
     fun addProduct(kartId: String, name: String, quantity: Double): Flow<ResultWrapper<Unit>> = flow {
         try {
             emit(ResultWrapper.Loading())
@@ -43,6 +52,9 @@ class ProductRepository @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Atualiza o estado de marcação (checked) de um produto.
+     */
     fun updateChecked(kartId: String, productId: String, checked: Boolean): Flow<ResultWrapper<Unit>> = flow {
         try {
             emit(ResultWrapper.Loading())

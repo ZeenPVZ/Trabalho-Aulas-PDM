@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
+/**
+ * Estado do ecrã de adição de produto (UI State).
+ */
 data class AddProductViewState(
     val name: String = "",
     val quantity: String = "1",
@@ -18,6 +21,9 @@ data class AddProductViewState(
     val error: String? = null
 )
 
+/**
+ * ViewModel responsável por gerir a adição de um novo produto ao carrinho.
+ */
 @HiltViewModel
 class AddProductViewModel @Inject constructor(
     private val productRepository: ProductRepository
@@ -34,6 +40,9 @@ class AddProductViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(quantity = quantity)
     }
 
+    /**
+     * Valida e guarda o produto no Firestore através do repositório.
+     */
     fun save(kartId: String, onSuccess: () -> Unit) {
         val quantity = _uiState.value.quantity.replace(",", ".").toDoubleOrNull()
         if (_uiState.value.name.isBlank()) {

@@ -11,10 +11,17 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+/**
+ * Repositório responsável pela autenticação de utilizadores (Login e Registo)
+ * e persistência dos dados do perfil no Firestore.
+ */
 class LoginRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val db: FirebaseFirestore
 ) {
+    /**
+     * Realiza o login com email e palavra-passe no Firebase Auth.
+     */
     fun login(email: String, password: String): Flow<ResultWrapper<FirebaseUser>> = flow {
         try {
             emit(ResultWrapper.Loading())
@@ -30,6 +37,9 @@ class LoginRepository @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Regista um novo utilizador com email e palavra-passe no Firebase Auth.
+     */
     fun register(email: String, password: String): Flow<ResultWrapper<FirebaseUser>> = flow {
         try {
             emit(ResultWrapper.Loading())
@@ -45,7 +55,10 @@ class LoginRepository @Inject constructor(
         }
     }.flowOn(Dispatchers.IO)
 
-    // o id do documento é o uid do utilizador
+    /**
+     * Guarda ou atualiza os dados do utilizador na coleção "users" do Firestore,
+     * usando o UID do Firebase Auth como ID do documento.
+     */
     private suspend fun saveUser(user: FirebaseUser) {
         db.collection("users")
             .document(user.uid)

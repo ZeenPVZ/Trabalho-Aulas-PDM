@@ -10,6 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 
+/**
+ * Ecrã de autenticação (Login / Registo) construído em Jetpack Compose.
+ */
 @Composable
 fun LoginView(
     modifier: Modifier = Modifier,
@@ -37,6 +40,7 @@ fun LoginView(
         )
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Campo de introdução de email
         OutlinedTextField(
             value = uiState.email,
             onValueChange = { viewModel.updateEmail(it) },
@@ -46,6 +50,7 @@ fun LoginView(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Campo de introdução de palavra-passe
         OutlinedTextField(
             value = uiState.password,
             onValueChange = { viewModel.updatePassword(it) },
@@ -56,6 +61,7 @@ fun LoginView(
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Exibição de erros, se existirem
         if (uiState.error != null) {
             Text(
                 text = uiState.error!!,
@@ -65,6 +71,7 @@ fun LoginView(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        // Indicador de progresso ou botões de Ação
         if (uiState.isLoading) {
             CircularProgressIndicator()
         } else {

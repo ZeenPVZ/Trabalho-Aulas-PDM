@@ -21,6 +21,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.terceiraapp.Screen
 
+/**
+ * Ecrã de detalhes do carrinho que lista os respetivos produtos e permite marcar como concluídos.
+ */
 @Composable
 fun KartDetailView(
     navController: NavController,
@@ -57,6 +60,7 @@ fun KartDetailView(
             Text(it, modifier = Modifier.align(Alignment.TopCenter).padding(16.dp))
         }
 
+        // Botão flutuante para adicionar um novo produto ao carrinho
         FloatingActionButton(
             onClick = { navController.navigate(Screen.AddProduct.createRoute(kartId)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)

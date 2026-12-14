@@ -21,6 +21,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.terceiraapp.Screen
 
+/**
+ * Ecrã principal que lista todos os carrinhos de compras do utilizador.
+ */
 @Composable
 fun KartView(
     navController: NavController,
@@ -29,6 +32,7 @@ fun KartView(
     val viewModel: KartViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
 
+    // Carrega os carrinhos ao entrar no ecrã
     LaunchedEffect(Unit) { viewModel.load() }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -51,6 +55,7 @@ fun KartView(
             Text(it, modifier = Modifier.align(Alignment.TopCenter).padding(16.dp))
         }
 
+        // Botão flutuante para adicionar um novo carrinho
         FloatingActionButton(
             onClick = { navController.navigate(Screen.AddKart.route) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)

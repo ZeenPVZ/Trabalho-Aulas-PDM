@@ -29,6 +29,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.example.terceiraapp.ui.home.details.AddProductView
 import com.example.terceiraapp.ui.home.details.KartDetailView
 
+/**
+ * Atividade principal da aplicação, anotada com @AndroidEntryPoint para suportar Injeção de Dependências com Hilt.
+ * Gere a navegação principal (NavHost) e o fluxo de autenticação/ecrãs.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +40,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
+            // Determina o ecrã inicial com base no estado de autenticação do utilizador
             val start = if (FirebaseAuth.getInstance().currentUser != null)
                 Screen.Home.route else Screen.Login.route
 
@@ -46,9 +51,11 @@ class MainActivity : ComponentActivity() {
                         startDestination = start,
                         modifier = Modifier.padding(innerPadding)
                     ) {
+                        // Ecrã de Login / Registo
                         composable(Screen.Login.route) {
                             LoginView(navController = navController)
                         }
+                        // Ecrã Principal (Lista de Carrinhos)
                         composable(Screen.Home.route) {
                             Column(modifier = Modifier.fillMaxSize()) {
                                 Row(
@@ -71,13 +78,16 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                        // Ecrã de Criação de Carrinho
                         composable(Screen.AddKart.route) {
                             AddKartView(navController = navController)
                         }
+                        // Ecrã de Detalhes do Carrinho (Lista de Produtos)
                         composable(Screen.KartDetail.route) { backStackEntry ->
                             val kartId = backStackEntry.arguments?.getString("kartId")!!
                             KartDetailView(navController = navController, kartId = kartId)
                         }
+                        // Ecrã de Adição de Produto ao Carrinho
                         composable(Screen.AddProduct.route) { backStackEntry ->
                             val kartId = backStackEntry.arguments?.getString("kartId")!!
                             AddProductView(navController = navController, kartId = kartId)
@@ -89,6 +99,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Definição das rotas de navegação da aplicação.
+ */
 sealed class Screen(val route: String) {
     object Home : Screen("home")
     object Login : Screen("login")

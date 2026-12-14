@@ -13,12 +13,18 @@ import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 
+/**
+ * Estado do ecrã de detalhes do carrinho (UI State).
+ */
 data class KartDetailViewState(
     val products: List<Product> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
+/**
+ * ViewModel responsável por gerir a lista de produtos de um carrinho e a alternância de estado de compra.
+ */
 @HiltViewModel
 class KartDetailViewModel @Inject constructor(
     private val productRepository: ProductRepository
@@ -29,6 +35,9 @@ class KartDetailViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /**
+     * Carrega os produtos de um carrinho específico em tempo real.
+     */
     fun load(kartId: String) {
         loadJob?.cancel()
         loadJob = productRepository.fetchProducts(kartId).onEach { result ->
@@ -60,6 +69,9 @@ class KartDetailViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
+    /**
+     * Alterna o estado de marcação (checked) de um produto.
+     */
     fun toggle(kartId: String, product: Product) {
         val productId = product.id ?: return
         val newValue = !(product.checked ?: false)

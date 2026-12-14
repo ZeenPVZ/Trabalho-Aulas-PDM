@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 
+/**
+ * Ecrã para adicionar um novo produto a um carrinho específico.
+ */
 @Composable
 fun AddProductView(
     navController: NavController,
@@ -32,12 +35,14 @@ fun AddProductView(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Campo de texto para o nome do produto
         TextField(
             value = uiState.name,
             label = { Text("Produto") },
             onValueChange = { viewModel.updateName(it) },
             modifier = Modifier.padding(8.dp)
         )
+        // Campo de texto para a quantidade
         TextField(
             value = uiState.quantity,
             label = { Text("Quantidade") },
