@@ -65,7 +65,7 @@ class LoginViewModel @Inject constructor(
                 is ResultWrapper.Loading ->{
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)
                 }
-                is ResultWrapper.Sucess ->{
+                is ResultWrapper.Success, is ResultWrapper.Sucess ->{
                     _uiState.value = _uiState.value.copy(isLoading = false, error = null)
                     onSucess()
                 }
