@@ -1,0 +1,7 @@
+package com.example.terceiraapp.repositories
+
+sealed class ResultWrapper<T>(val data: T? = null, val message: String? = null){
+    class Sucess<T>(data: T): ResultWrapper<T>(data)
+    class Error<T>(message: String, data: T? = null) : ResultWrapper<T>(data, message)
+    class Loading<T>(data: T? = null) : ResultWrapper<T>(data)
+}
