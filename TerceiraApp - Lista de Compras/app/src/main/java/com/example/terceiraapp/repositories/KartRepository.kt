@@ -19,15 +19,15 @@ class KartRepository @Inject constructor(
             emit(ResultWrapper.Loading())
             val uid = auth.currentUser?.uid ?: throw Exception("Sem sessão iniciada")
 
-            val result = db.collection("karts")
+            db.collection("karts")
                 .whereArrayContains("userIds", uid)
-                .get()
-                .await()
-
-            val karts = result.documents.mapNotNull { doc ->
-                doc.toObject(Kart::class.java)?.also { it.id = doc.id }
-            }
-            emit(ResultWrapper.Success(karts))
+                .snapshotFlow()
+                .collect { result ->
+                    val karts = result.documents.mapNotNull { doc ->
+                        doc.toObject(Kart::class.java)?.also { it.id = doc.id }
+                    }
+                    emit(ResultWrapper.Success(karts))
+                }
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: ""))
         }

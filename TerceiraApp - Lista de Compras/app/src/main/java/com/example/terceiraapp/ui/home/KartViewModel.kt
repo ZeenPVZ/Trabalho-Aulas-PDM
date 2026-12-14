@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 
 data class KartViewState(
     val karts: List<Kart> = emptyList(),
@@ -26,13 +27,16 @@ class KartViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(KartViewState())
     val uiState: StateFlow<KartViewState> = _uiState
 
+    private var loadJob: Job? = null
+
     fun load() {
-        kartRepository.fetch().onEach { result ->
+        loadJob?.cancel()
+        loadJob = kartRepository.fetch().onEach { result ->
             when (result) {
                 is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)
                 }
-                is ResultWrapper.Success, is ResultWrapper.Sucess -> {
+                is ResultWrapper.Success -> {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         karts = result.data ?: emptyList()
@@ -43,6 +47,15 @@ class KartViewModel @Inject constructor(
                         isLoading = false,
                         error = result.message
                     )
+                }
+                else -> {
+                    // Sucess or other future wrapper types
+                    if (result.data != null) {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            karts = result.data
+                        )
+                    }
                 }
             }
         }.launchIn(viewModelScope)

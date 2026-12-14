@@ -18,11 +18,14 @@ class ProductRepository @Inject constructor(
     fun fetchProducts(kartId: String): Flow<ResultWrapper<List<Product>>> = flow {
         try {
             emit(ResultWrapper.Loading())
-            val result = products(kartId).get().await()
-            val list = result.documents.mapNotNull { doc ->
-                doc.toObject(Product::class.java)?.also { it.id = doc.id }
-            }
-            emit(ResultWrapper.Success(list))
+            products(kartId)
+                .snapshotFlow()
+                .collect { result ->
+                    val list = result.documents.mapNotNull { doc ->
+                        doc.toObject(Product::class.java)?.also { it.id = doc.id }
+                    }
+                    emit(ResultWrapper.Success(list))
+                }
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: ""))
         }
