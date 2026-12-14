@@ -22,6 +22,8 @@ import com.example.terceiraapp.ui.home.KartView
 import com.example.terceiraapp.ui.theme.TerceiraAppTheme
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.terceiraapp.ui.home.details.AddProductView
+import com.example.terceiraapp.ui.home.details.KartDetailView
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -61,6 +63,14 @@ class MainActivity : ComponentActivity() {
                         composable(Screen.AddKart.route) {
                             AddKartView(navController = navController)
                         }
+                        composable(Screen.KartDetail.route) { backStackEntry ->
+                            val kartId = backStackEntry.arguments?.getString("kartId")!!
+                            KartDetailView(navController = navController, kartId = kartId)
+                        }
+                        composable(Screen.AddProduct.route) { backStackEntry ->
+                            val kartId = backStackEntry.arguments?.getString("kartId")!!
+                            AddProductView(navController = navController, kartId = kartId)
+                        }
                     }
                 }
             }
@@ -72,4 +82,10 @@ sealed class Screen(val route: String) {
     object Home : Screen("home")
     object Login : Screen("login")
     object AddKart : Screen("add_kart")
+    object KartDetail : Screen("kart_detail/{kartId}") {
+        fun createRoute(kartId: String) = "kart_detail/$kartId"
+    }
+    object AddProduct : Screen("add_product/{kartId}") {
+        fun createRoute(kartId: String) = "add_product/$kartId"
+    }
 }

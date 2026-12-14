@@ -38,7 +38,9 @@ fun KartView(
                     text = kart.name ?: "",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { /* abrir o carrinho */ }
+                        .clickable {
+                            kart.id?.let { navController.navigate(Screen.KartDetail.createRoute(it)) }
+                        }
                         .padding(16.dp)
                 )
                 HorizontalDivider()
