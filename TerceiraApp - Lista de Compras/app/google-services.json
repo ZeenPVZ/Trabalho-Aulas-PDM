@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "903721082156",
+    "project_id": "app-lista-de-compras-b5c55",
+    "storage_bucket": "app-lista-de-compras-b5c55.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903721082156:android:8aa2223a39fc93c707e089",
+        "android_client_info": {
+          "package_name": "com.example.terceiraapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDh0mO47iX_To7wWzsCQ1MmD9rdThF-S0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
