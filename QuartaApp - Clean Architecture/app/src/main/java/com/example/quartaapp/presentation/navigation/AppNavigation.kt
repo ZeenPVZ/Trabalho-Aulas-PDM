@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
@@ -25,7 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
-import com.example.quartaapp.ArticlesViewModel
+import com.example.quartaapp.presentation.viewmodel.ArticlesViewModel
 import com.example.quartaapp.presentation.detail.ArticleDetailView
 import com.example.quartaapp.presentation.list.ArticleListView
 
@@ -49,7 +48,7 @@ sealed class Screen(val route: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticleNavigation(
-    viewModel: ArticlesViewModel = viewModel()
+    viewModel: ArticlesViewModel
 ) {
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsState()
@@ -161,9 +160,7 @@ fun ArticleNavigation(
         ) {
             composable(Screen.ArticleList.route) {
                 ArticleListView(
-                    articles = uiState.articles,
-                    isLoading = uiState.isLoading,
-                    errorMessage = uiState.errorMessage,
+                    loadState = uiState.loadState,
                     onRetry = { viewModel.loadArticles(query) },
                     onArticleClick = { index ->
                         navController.navigate(

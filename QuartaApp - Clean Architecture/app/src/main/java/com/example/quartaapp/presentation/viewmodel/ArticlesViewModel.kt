@@ -1,42 +1,43 @@
-package com.example.quartaapp
+package com.example.quartaapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.example.quartaapp.data.repository.ArticleRepository
-import com.example.quartaapp.domain.model.Article
+import com.example.quartaapp.domain.repository.ArticleRepository as ArticleRepositoryContract
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/**
- * Estado da interface de utilizador (UI State) para a lista de artigos.
- */
 data class ArticlesUiState(
-    val articles: List<Article> = emptyList(),   // Lista de artigos carregados
-    val isLoading: Boolean = false,              // Indicador de carregamento
-    val errorMessage: String? = null,            // Mensagem de erro caso ocorra falha
-    val bookmarkedUrls: Set<String> = emptySet() // URLs dos artigos guardados/favoritos
-)
+    val loadState: ArticlesLoadState = ArticlesLoadState.Loading,
+    val bookmarkedUrls: Set<String> = emptySet()
+) {
+    // Estas propriedades permitem à interface atual continuar a ler os dados.
+    val articles
+        get() = (loadState as? ArticlesLoadState.Success)?.articles.orEmpty()
 
-/**
- * ViewModel que gere o estado dos artigos, comunicação com o repositório
- * e lógica de favoritos (bookmarks).
- */
-class ArticlesViewModel : ViewModel() {
-    private val repository = ArticleRepository()
+    val isLoading
+        get() = loadState is ArticlesLoadState.Loading
+
+    val errorMessage
+        get() = (loadState as? ArticlesLoadState.Error)?.message
+}
+
+@HiltViewModel
+class ArticlesViewModel @Inject constructor(
+    private val repository: ArticleRepositoryContract
+) : ViewModel() {
     private var currentQuery: String? = "technology"
 
     private val _uiState = MutableStateFlow(ArticlesUiState())
     val uiState: StateFlow<ArticlesUiState> = _uiState.asStateFlow()
 
-    /**
-     * Carrega os artigos através do repositório com base numa query opcional.
-     */
     fun loadArticles(query: String? = currentQuery) {
         currentQuery = query
 
         _uiState.update {
-            it.copy(isLoading = true, errorMessage = null)
+            it.copy(loadState = ArticlesLoadState.Loading)
         }
 
         repository.loadArticles(query) { result ->
@@ -44,18 +45,16 @@ class ArticlesViewModel : ViewModel() {
                 onSuccess = { articles ->
                     _uiState.update {
                         it.copy(
-                            articles = articles,
-                            isLoading = false,
-                            errorMessage = null
+                            loadState = ArticlesLoadState.Success(articles)
                         )
                     }
                 },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
-                            isLoading = false,
-                            errorMessage = error.message
-                                ?: "Nao e possivel carregar as noticias"
+                            loadState = ArticlesLoadState.Error(
+                                error.message ?: "Não foi possível carregar as notícias."
+                            )
                         )
                     }
                 }
@@ -63,9 +62,6 @@ class ArticlesViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Alterna o estado de favorito (bookmark) de um artigo pelo seu URL.
-     */
     fun toggleBookmark(url: String) {
         _uiState.update { state ->
             val updatedUrls = if (url in state.bookmarkedUrls) {

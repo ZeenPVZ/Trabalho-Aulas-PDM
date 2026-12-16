@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.quartaapp.domain.model.Article
 import com.example.quartaapp.sampleArticles
+import com.example.quartaapp.presentation.viewmodel.ArticlesLoadState
 
 /**
  * Ecrã de listagem de artigos, que gere estados de carregamento,
@@ -23,39 +24,35 @@ import com.example.quartaapp.sampleArticles
  */
 @Composable
 fun ArticleListView(
-    articles: List<Article> = sampleArticles,
-    isLoading: Boolean = false,
-    errorMessage: String? = null,
+    loadState: ArticlesLoadState,
     onRetry: () -> Unit = {},
     onArticleClick: (Int) -> Unit = {}
 ) {
-    when {
-        isLoading -> {
-            Text("A carregar noticias...")
+    when (loadState) {
+        ArticlesLoadState.Loading -> {
+            Text("A carregar notícias...")
         }
-        errorMessage != null -> {
-            Column {
-                Text(errorMessage)
 
+        is ArticlesLoadState.Error -> {
+            Column {
+                Text(loadState.message)
                 Button(onClick = onRetry) {
-                    Text("Tente Novamente")
+                    Text("Tente novamente")
                 }
             }
         }
-        articles.isEmpty() -> {
-            Text("Nao foram encontradas noticias")
-        }
-        else -> {
-            // Lista otimizada para grande quantidade de itens
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(16.dp)
-            ) {
-                itemsIndexed(articles) { index, article ->
-                    ArticleRow(
-                        article = article,
-                        onClick = { onArticleClick(index) }
-                    )
+
+        is ArticlesLoadState.Success -> {
+            if (loadState.articles.isEmpty()) {
+                Text("Não foram encontradas notícias")
+            } else {
+                LazyColumn {
+                    itemsIndexed(loadState.articles) { index, article ->
+                        ArticleRow(
+                            article = article,
+                            onClick = { onArticleClick(index) }
+                        )
+                    }
                 }
             }
         }
