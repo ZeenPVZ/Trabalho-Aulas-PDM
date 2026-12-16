@@ -9,12 +9,13 @@ import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONObject
 import java.io.IOException
+import javax.inject.Inject
 
 /**
  * Fonte de dados remota que comunica com a API do Hacker News
  * e converte a resposta JSON numa lista de artigos.
  */
-class ArticleRemoteDataSource {
+class ArticleRemoteDataSource @Inject constructor() {
 
     private val client = OkHttpClient()
 
