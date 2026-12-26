@@ -8,7 +8,7 @@ Aplicações Android desenvolvidas em **Kotlin** no âmbito da unidade curricula
 
 - **[PrimeiraApp — Gestão de Hábitos](<PrimeiraApp - Gestão de Hábitos/README.md>)** — estado e funções em Jetpack Compose.
 - **[SegundaApp — RadarTech](<SegundaApp - RadarTech/README.md>)** — notícias da API Hacker News, navegação e ViewModel.
-- **[TerceiraApp — Lista de Compras](<TerceiraApp - Lista de Compras/README.md>)** — autenticação, carrinhos e produtos com Firebase.
+- **[TerceiraApp — Study Track](<TerceiraApp - Study Track/README.md>)** — acompanhamento de sessões de estudo e gestão de tarefas.
 - **[QuartaApp — Clean Architecture](<QuartaApp - Clean Architecture/README.md>)** — camadas Presentation, Domain e Data com Hilt.
 
 ---
@@ -48,24 +48,20 @@ Leitor de notícias de tecnologia que obtém artigos da API Algolia do Hacker Ne
 
 ---
 
-## 🛒 Terceira App: Lista de Compras
+## 📖 Terceira App: Study Track
 
-Aplicação para criar carrinhos de compras e gerir os produtos de cada carrinho.
+Aplicação para acompanhamento de sessões de estudo e gestão de tarefas de aprendizagem.
 
 ### 🚀 Funcionalidades e conceitos
 
-- Registo e início de sessão com Firebase Authentication.
-- Carrinhos associados ao utilizador e produtos com quantidade.
-- Marcação de produtos como concluídos.
-- Dados sincronizados com Cloud Firestore.
-- ViewModels, repositórios, flows e estados `Loading`, `Success` e `Error`.
-- Injeção de dependências com Dagger Hilt.
+- Gestão de sessões de estudo e organização de tarefas.
+- Interface declarativa construída com Jetpack Compose e Material 3.
+- Configuração Edge-to-Edge para um visual moderno em ecrãs inteiros.
+- Estrutura limpa e pronta para inclusão de ViewModels, repositórios e navegação.
 
-**Tecnologias:** Kotlin, Jetpack Compose, Firebase Authentication, Cloud Firestore, Coroutines, Navigation Compose e Hilt.
+**Tecnologias:** Kotlin, Jetpack Compose, Material 3 e AndroidX Core KTX.
 
-> Para executar esta app, é necessária uma configuração Firebase válida. Consulta o README da TerceiraApp.
-
-[Consultar o README da TerceiraApp](<TerceiraApp - Lista de Compras/README.md>).
+[Consultar o README da TerceiraApp](<TerceiraApp - Study Track/README.md>).
 
 ---
 
@@ -100,4 +96,4 @@ Leitor de artigos baseado na API Algolia do Hacker News, organizado para pratica
 3. Abre no Android Studio a pasta da aplicação que queres executar. Cada app tem a sua própria configuração Gradle.
 4. Aguarda a sincronização do Gradle e executa a configuração `app` num emulador ou dispositivo Android.
 
-A SegundaApp e a QuartaApp precisam de acesso à Internet para carregar artigos. A TerceiraApp requer também a configuração Firebase indicada no seu README.
+A SegundaApp e a QuartaApp precisam de acesso à Internet para carregar artigos.
