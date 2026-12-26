@@ -1,0 +1,111 @@
+// ===============================================================
+// Assumed data model
+// ===============================================================
+// users/{uid}/subjects/{subjectId}
+//   id: required string, equals the document ID
+//   name: required string, 1 to 100 characters
+//
+// users/{uid}/sessions/{sessionId}
+//   id: required string, equals the document ID
+//   subjectId: required string
+//   durationMinutes: required positive integer
+//   description: required string, at most 2000 characters
+//   date: required positive integer containing epoch milliseconds
+//
+// users/{uid}/goals/{goalId}
+//   id: required string, equals the document ID
+//   subjectId: required string
+//   targetMinutes: required positive integer
+//   weekStartMillis: required positive integer containing epoch milliseconds
+//
+// Users can access only documents below their own UID. No public reads.
+// ===============================================================
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasExactFields(requiredFields) {
+      return request.resource.data.keys().hasAll(requiredFields)
+        && request.resource.data.keys().hasOnly(requiredFields);
+    }
+
+    function isValidSubject(subjectId) {
+      return hasExactFields(['id', 'name'])
+        && request.resource.data.id is string
+        && request.resource.data.id == subjectId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100;
+    }
+
+    function isValidSession(sessionId, userId) {
+      return hasExactFields([
+          'id',
+          'subjectId',
+          'durationMinutes',
+          'description',
+          'date'
+        ])
+        && request.resource.data.id is string
+        && request.resource.data.id == sessionId
+        && request.resource.data.subjectId is string
+        && request.resource.data.subjectId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(userId)/subjects/$(request.resource.data.subjectId))
+        && request.resource.data.durationMinutes is int
+        && request.resource.data.durationMinutes > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 2000
+        && request.resource.data.date is int
+        && request.resource.data.date > 0;
+    }
+
+    function isValidGoal(goalId, userId) {
+      return hasExactFields([
+          'id',
+          'subjectId',
+          'targetMinutes',
+          'weekStartMillis'
+        ])
+        && request.resource.data.id is string
+        && request.resource.data.id == goalId
+        && request.resource.data.subjectId is string
+        && request.resource.data.subjectId.size() > 0
+        && exists(/databases/$(database)/documents/users/$(userId)/subjects/$(request.resource.data.subjectId))
+        && request.resource.data.targetMinutes is int
+        && request.resource.data.targetMinutes > 0
+        && request.resource.data.weekStartMillis is int
+        && request.resource.data.weekStartMillis > 0;
+    }
+
+    match /users/{userId}/subjects/{subjectId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSubject(subjectId);
+      allow update: if isOwner(userId) && isValidSubject(subjectId);
+    }
+
+    match /users/{userId}/sessions/{sessionId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSession(sessionId, userId);
+      allow update: if isOwner(userId) && isValidSession(sessionId, userId);
+    }
+
+    match /users/{userId}/goals/{goalId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidGoal(goalId, userId);
+      allow update: if isOwner(userId) && isValidGoal(goalId, userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

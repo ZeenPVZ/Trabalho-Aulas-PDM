@@ -12,3 +12,5 @@ local.properties
 **/.gradle/
 **/local.properties
 **/.idea/
+**/.kotlin/
+**/google-services.json

@@ -8,7 +8,7 @@ Aplicações Android desenvolvidas em **Kotlin** no âmbito da unidade curricula
 
 - **[PrimeiraApp — Gestão de Hábitos](<PrimeiraApp - Gestão de Hábitos/README.md>)** — estado e funções em Jetpack Compose.
 - **[SegundaApp — RadarTech](<SegundaApp - RadarTech/README.md>)** — notícias da API Hacker News, navegação e ViewModel.
-- **[TerceiraApp — Study Track](<TerceiraApp - Study Track/README.md>)** — acompanhamento de sessões de estudo e gestão de tarefas.
+- **[TerceiraApp — StudyTrack](<TerceiraApp - StudyTrack/README.md>)** — disciplinas, sessões de estudo, objetivos semanais e autenticação Firebase.
 - **[QuartaApp — Clean Architecture](<QuartaApp - Clean Architecture/README.md>)** — camadas Presentation, Domain e Data com Hilt.
 
 ---
@@ -48,20 +48,21 @@ Leitor de notícias de tecnologia que obtém artigos da API Algolia do Hacker Ne
 
 ---
 
-## 📖 Terceira App: Study Track
+## 📖 Terceira App: StudyTrack
 
-Aplicação para acompanhamento de sessões de estudo e gestão de tarefas de aprendizagem.
+Aplicação Android para organizar disciplinas, registar sessões de estudo e acompanhar objetivos semanais, com autenticação e persistência na cloud.
 
 ### 🚀 Funcionalidades e conceitos
 
-- Gestão de sessões de estudo e organização de tarefas.
-- Interface declarativa construída com Jetpack Compose e Material 3.
-- Configuração Edge-to-Edge para um visual moderno em ecrãs inteiros.
-- Estrutura limpa e pronta para inclusão de ViewModels, repositórios e navegação.
+- Autenticação de utilizadores (criar conta, iniciar sessão e terminar sessão) com Firebase Authentication.
+- Criação e consulta de disciplinas, registo e histórico de sessões de estudo e definição de objetivos semanais com cálculo de progresso.
+- Arquitetura em camadas (**Presentation**, **Domain**, **Data** e **DI**) com Hilt, `StateFlow` e `ResultWrapper` (`Loading`, `Success`, `Error`).
+- Regras de segurança no Firestore (`firestore.rules`) que restringem o acesso aos dados de cada utilizador.
+- Interface declarativa em Jetpack Compose, Material 3 e Navigation Compose.
 
-**Tecnologias:** Kotlin, Jetpack Compose, Material 3 e AndroidX Core KTX.
+**Tecnologias:** Kotlin, Jetpack Compose, Material 3, Navigation Compose, Firebase Auth, Firebase Firestore, Firebase Analytics, Hilt, KSP, Coroutines e StateFlow.
 
-[Consultar o README da TerceiraApp](<TerceiraApp - Study Track/README.md>).
+[Consultar o README da TerceiraApp](<TerceiraApp - StudyTrack/README.md>).
 
 ---
 
@@ -96,4 +97,4 @@ Leitor de artigos baseado na API Algolia do Hacker News, organizado para pratica
 3. Abre no Android Studio a pasta da aplicação que queres executar. Cada app tem a sua própria configuração Gradle.
 4. Aguarda a sincronização do Gradle e executa a configuração `app` num emulador ou dispositivo Android.
 
-A SegundaApp e a QuartaApp precisam de acesso à Internet para carregar artigos.
+A SegundaApp e a QuartaApp precisam de acesso à Internet para carregar artigos. A TerceiraApp requer acesso à Internet e o ficheiro `app/google-services.json` do teu projeto Firebase (não incluído no repositório).
